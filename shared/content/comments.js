@@ -128,7 +128,6 @@
       c.user ? HNX.userLink(c, { op: isOp, me: isMe }) : h('span', { class: 'hnx-user hnx-user-gone' }, 'deleted'),
       h('span', { class: 'hnx-dot', 'aria-hidden': 'true' }, '·'),
       HNX.timeEl(c.date, c.ageText, c.permalink),
-      c.isNew && h('span', { class: 'hnx-badge hnx-badge-new' }, 'new'),
       c.dead && h('span', { class: 'hnx-badge' }, 'dead'),
       c.onStory && h('span', { class: 'hnx-c-on' }, 'on ', h('a', { href: c.onStory.href }, c.onStory.title)),
       h('span', { class: 'hnx-c-count' }, c.descendants ? `+${c.descendants} ${c.descendants === 1 ? 'reply' : 'replies'}` : 'collapsed'),

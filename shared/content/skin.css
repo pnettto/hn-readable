@@ -1688,11 +1688,6 @@ html.hnx .hnx-badge-me {
   color: color-mix(in oklab, #0090ff 75%, var(--text));
 }
 
-html.hnx .hnx-badge-new {
-  background: var(--new);
-  color: #fff;
-}
-
 html.hnx .hnx-c-on {
   min-width: 0;
   overflow: hidden;
