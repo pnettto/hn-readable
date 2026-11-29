@@ -2,6 +2,8 @@
 
 A Chrome extension that changes the layout of Hacker News. It works on top of the existing site, so voting, replying, hiding, favouriting and logging in still use HN's own pages and endpoints.
 
+There is also a read-only **web version** (Top, Best, Past, threads and Stats, dark only) that runs as a Cloudflare Worker; see [Web version](#web-version).
+
 Not affiliated with, endorsed by, or connected to Hacker News or Y Combinator.
 
 ![Story list](docs/stories-light.png)
@@ -65,9 +67,9 @@ Settings are in the toolbar popup.
 
 ## Install (unpacked)
 
-1. Clone this repo.
+1. Clone this repo and run `npm run build` (copies `shared/` into `extension/`).
 2. Open `chrome://extensions` and enable **Developer mode**.
-3. Click **Load unpacked** and select the repo folder.
+3. Click **Load unpacked** and select the `extension/` folder.
 4. Open [news.ycombinator.com](https://news.ycombinator.com).
 
 It should also work in other Chromium-based browsers.
@@ -76,27 +78,26 @@ It should also work in other Chromium-based browsers.
 
 HN serves table-based HTML. The content scripts parse it into plain objects, build a new interface from them, and remove the original layout. Comment HTML is moved over as-is rather than re-parsed. Actions call the same endpoints HN's own `hn.js` uses.
 
+The repo holds two targets that share most of their code:
+
 ```
-manifest.json
-src/
-  background.js        favicon fetcher (HN's CSP blocks third-party images), AI topic requests, stats data
-  shared/settings.js   defaults, load/save, apply prefs to <html>
-  content/
-    skin.css           all styles, scoped under html.hnx
-    early.js           document_start: apply theme, hide original layout
-    util.js            DOM helper, icons, time formatting, toast
-    store.js           local read history (last visit, highest comment id seen)
-    parse.js           HN markup → plain objects
-    ui.js              top bar, votes, composer, help overlay
-    topics.js          AI topic labels and filter row
-    list.js            story lists, past-day navigator
-    comments.js        threads, comment lists, inline replies
-    stats.js           the /stats page (last 30 / 15 / 7 / 1 days, or a custom range)
-    keyboard.js        shortcuts and focus
-    main.js            page detection, rendering, fallback
-  popup/               settings UI
-scripts/make_icons.py  regenerates icons/ (no dependencies)
+shared/                 used by both targets
+  config.js             defaults, topic list, apply prefs to <html>
+  content/              parsing and rendering (lists, threads, stats, keyboard), skin.css
+  server/               stats (HN Search API) and AI topic requests
+extension/              the Chrome extension (manifest.json, icons, src/)
+  src/background.js     favicon fetcher (HN's CSP blocks third-party images), topics and stats with caching
+  src/settings.js       settings in chrome.storage.sync
+  src/content/          early.js (document_start), platform.js, main.js (page detection, fallback)
+  src/popup/            settings UI
+web/                    the Cloudflare Worker version
+  src/worker.js         serves public/, proxies HN pages, stats and topics, redirects other paths to HN
+  public/               index.html, site.css, app/platform.js, app/main.js
+scripts/build.mjs       copies shared/ into extension/shared and web/public/shared
+tests/                  parser checks on saved HN pages, Worker routing checks
 ```
+
+Each target has a small `platform.js` that tells the shared code what it can do (log in and vote, switch themes, which sections exist) and how to store history, fetch data and load favicons. Shared code asks `HNX.platform` instead of calling `chrome.*` or `fetch('/api/…')` directly.
 
 Pages without a custom layout (profiles, submit, login, FAQ) keep HN's markup with the theme applied. If rendering throws an error, the page reloads once without the extension. The extension can also be turned off from the popup.
 
@@ -106,14 +107,32 @@ Read history (which threads were opened and when) is stored in `chrome.storage.l
 
 If AI topics are turned on, the API key is kept in `chrome.storage.local` (never synced, not readable by HN's page scripts), and story titles and sites from the Best pages you open are sent to the chosen provider.
 
-## Development
+## Web version
 
-There is no build step. After editing, reload the extension in `chrome://extensions` and refresh HN.
+A personal, read-only reader at the Worker's domain (configured in `web/wrangler.jsonc`). It fetches HN's pages logged out and caches them briefly at the edge; there is no HN login, so voting, replying, commenting and profiles open on news.ycombinator.com. Reading history stays in the browser's `localStorage`.
 
 ```sh
-python3 scripts/make_icons.py   # regenerate icons
-zip -r hn-readable.zip manifest.json icons src -x '*.DS_Store'   # package
+npm --prefix web install
+npm run deploy                 # builds, then wrangler deploy
 ```
+
+Optional topic labels on Best: set `AI_PROVIDER` (`openai`, `deepseek` or `anthropic`) and optionally `AI_MODEL` as Worker vars, and the key with `npx wrangler secret put AI_API_KEY` (from `web/`). Put the site behind Cloudflare Access if you do, so nobody else can spend the key.
+
+## Development
+
+Edit shared code in `shared/`, target-specific code in `extension/` or `web/`. Never edit `extension/shared/` or `web/public/shared/`: they are build output and not committed.
+
+```sh
+npm install                    # test dependency (linkedom)
+npm run watch                  # copy shared/ on every change while developing
+npm test                       # build, then parser and Worker routing tests
+python3 scripts/make_icons.py  # regenerate extension icons
+npm run package                # build and zip the extension
+```
+
+After editing, reload the extension in `chrome://extensions` and refresh HN. For the web version, `cd web && npx wrangler dev` runs it locally (the build runs automatically).
+
+When a feature should differ between the two, add a capability to both `platform.js` files rather than copying code. If HN changes its markup, refresh the pages in `tests/fixtures/` and run `npm test`.
 
 ## Disclaimer
 

@@ -1,0 +1,15 @@
+{
+  "name": "hn-readable",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "test": "node scripts/build.mjs && node --test 'tests/*.test.js'",
+    "deploy": "npm --prefix web run deploy",
+    "package": "node scripts/build.mjs && cd extension && zip -r ../hn-readable.zip manifest.json icons src shared -x '*.DS_Store'"
+  },
+  "devDependencies": {
+    "linkedom": "^0.18.15"
+  }
+}

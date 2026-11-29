@@ -9,7 +9,7 @@ import struct
 import zlib
 
 ACCENT = (255, 102, 0)
-OUT = os.path.join(os.path.dirname(__file__), "..", "icons")
+OUT = os.path.join(os.path.dirname(__file__), "..", "extension", "icons")
 
 
 def inside_rounded_rect(x, y, x0, y0, x1, y1, r):
@@ -71,4 +71,4 @@ if __name__ == "__main__":
     for size in (16, 32, 48, 128):
         with open(os.path.join(OUT, f"icon-{size}.png"), "wb") as f:
             f.write(png(size, render(size)))
-        print(f"icons/icon-{size}.png")
+        print(f"extension/icons/icon-{size}.png")

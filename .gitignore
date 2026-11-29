@@ -6,3 +6,5 @@ node_modules/
 .playwright-mcp/
 .wrangler/
 .dev.vars
+extension/shared/
+web/public/shared/

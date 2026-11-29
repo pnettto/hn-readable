@@ -1,0 +1,70 @@
+{
+  "manifest_version": 3,
+  "name": "HN Readable",
+  "short_name": "HN Readable",
+  "version": "1.0.0",
+  "description": "Alternative layout for Hacker News. Not affiliated with Hacker News or Y Combinator.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "HN Readable",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png"
+    }
+  },
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://icons.duckduckgo.com/*",
+    "https://hn.algolia.com/*",
+    "https://api.openai.com/*",
+    "https://api.deepseek.com/*",
+    "https://api.anthropic.com/*"
+  ],
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://news.ycombinator.com/*"
+      ],
+      "css": [
+        "shared/content/skin.css"
+      ],
+      "js": [
+        "shared/config.js",
+        "src/settings.js",
+        "src/content/early.js"
+      ],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://news.ycombinator.com/*"
+      ],
+      "js": [
+        "src/content/platform.js",
+        "shared/content/util.js",
+        "shared/content/store.js",
+        "shared/content/parse.js",
+        "shared/content/ui.js",
+        "shared/content/topics.js",
+        "shared/content/list.js",
+        "shared/content/comments.js",
+        "shared/content/stats.js",
+        "shared/content/keyboard.js",
+        "src/content/main.js"
+      ],
+      "run_at": "document_end"
+    }
+  ]
+}
