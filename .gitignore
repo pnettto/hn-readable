@@ -4,3 +4,5 @@ node_modules/
 *.crx
 *.pem
 .playwright-mcp/
+.wrangler/
+.dev.vars
