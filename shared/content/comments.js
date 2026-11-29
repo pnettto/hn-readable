@@ -272,16 +272,6 @@
 
   const toolbar = ({ total, newCount, prevVisit }) => {
     const section = () => document.querySelector('.hnx-comments');
-    const topOnly = h('button', { class: 'hnx-tool', type: 'button', 'aria-pressed': 'true', title: 'Show only top-level comments (T)', onclick: () => HNX.toggleTopOnly() }, icon('layers'), 'Top-level only');
-    const expand = h('button', {
-      class: 'hnx-tool', type: 'button', title: 'Expand every collapsed comment',
-      onclick: () => {
-        HNX.$$('.hnx-comment.hnx-collapsed').forEach((el) => el.classList.remove('hnx-collapsed'));
-        section()?.classList.remove('hnx-toponly');
-        topOnly.setAttribute('aria-pressed', 'false');
-        persistCollapsed();
-      },
-    }, icon('expand'), 'Expand all');
     const jump = newCount
       ? h('button', { class: 'hnx-tool hnx-tool-new', type: 'button', title: prevVisit ? `Since your last visit ${HNX.timeAgo(new Date(prevVisit))}` : null, onclick: () => HNX.keys.nextNew() }, h('span', { class: 'hnx-pulse' }), `${newCount} new`, h('kbd', { class: 'hnx-kbd' }, 'n'))
       : null;
@@ -290,12 +280,11 @@
       if (!s) return;
       const on = s.classList.toggle('hnx-toponly');
       HNX.$$('.hnx-kids-open').forEach((el) => el.classList.remove('hnx-kids-open'));
-      topOnly.setAttribute('aria-pressed', String(on));
       HNX.toast(on ? 'Showing top-level comments' : 'Showing all comments');
     };
     return h('div', { class: 'hnx-thread-bar', id: 'hnx-comments' },
       h('h2', null, total === 1 ? '1 comment' : `${total} comments`),
-      h('div', { class: 'hnx-thread-tools' }, jump, topOnly, expand),
+      h('div', { class: 'hnx-thread-tools' }, jump),
     );
   };
 
@@ -352,7 +341,7 @@
     if (story || roots.length) {
       main.append(toolbar({ total: story?.comments ?? flat.length, newCount, prevVisit: prev?.t }));
     }
-    // Threads open in top-level only mode; T or the toolbar button shows everything.
+    // Threads open in top-level only mode; T shows everything.
     const section = h('section', { class: 'hnx-comments hnx-toponly', 'aria-label': 'Comments' }, roots.map((c) => renderComment(c, ctx)));
     if (!roots.length) section.append(h('div', { class: 'hnx-empty' }, story ? 'No comments yet. Start the conversation.' : 'No replies yet.'));
     main.append(section);
